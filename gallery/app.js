@@ -745,7 +745,7 @@ async function houses(item) {
           .find((l) => l.floor === floor)
           .rooms.find((r) => r.index === room);
         ids = countIds(roomMeta.items.map((i) => lev.items[i]?.[0]));
-      } else ids = countIds(lev.items.map((r) => r[0]));
+      } else ids = countIds([...lev.items, ...(floor===1 ? house.lot?.items || [] : [])].map((r) => r[0]));
     }
     compSection.append(componentButtons(meta, selectDep, ids));
   }
@@ -757,7 +757,7 @@ async function houses(item) {
     if (l)
       selectionButtons(
         roomPills,
-        [[null, "整层"], ...l.rooms.map((r) => [r.index, r.name])],
+        [[null, floor===1&&house.lot?"整层 + 庭院":"整层"], ...l.rooms.map((r) => [r.index, r.name])],
         (v) => {
           room = v;
           controller?.setRoom(v);
@@ -783,6 +783,7 @@ async function houses(item) {
   try {
     [meta, house] = await Promise.all([read(item.meta), read(item.house)]);
     if (!alive()) return;
+    if (house.lot) compSection.prepend(el("p", "desc", "含独立庭院：下载后请使用庭院 Beta 编辑器，旧版 V0.34 无法打开 version 21 存档。"));
     fb = selectionButtons(
       floorPills,
       [

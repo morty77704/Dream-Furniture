@@ -23,7 +23,7 @@ def build(sdk, output):
     for name in ("models","houses"):
         shutil.copytree(ROOT/name,output/name,ignore=shutil.ignore_patterns("*.py","*.js","*.html","*.sh","*.env*","checks","__pycache__"))
     site=output/"gallery";site.mkdir()
-    for name in ("index.html","styles.css","app.js","furniture3d.js","house3d.js","architecture-THREE-LICENSE.txt","architecture-renderer.md"):
+    for name in ("index.html","styles.css","app.js","furniture3d.js","house3d.js","lot-scene.js","architecture-THREE-LICENSE.txt","architecture-renderer.md"):
         shutil.copy2(ROOT/"gallery"/name,site/name)
     dst=site/"vendor/furniture";dst.mkdir(parents=True)
     for name in ("THREE-LICENSE.txt","README.md"):

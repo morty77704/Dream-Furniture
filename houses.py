@@ -72,7 +72,7 @@ def levels(d):
 def validate_fields(d):
     # Protect the public archive from unrelated envelopes or editor working files.
     fields = {
-        "root": "version levels roof active room items rug supports finishes customFurniture",
+        "root": "version levels roof active room items rug supports finishes customFurniture lot",
         "levels": "version height following room items rug supports finishes links",
         "room": "doors windows width depth cutout points anchors rooms wallLines railings",
         "rooms": "width depth points anchors cutout", "cutout": "width depth",
@@ -82,6 +82,8 @@ def validate_fields(d):
         "style": "id v scale angle band skirt parts colors",
         "parts": "lowerFrame dado cornice lower skirting", "colors": "base cornice lower skirting trim",
         "links": "type turn style w d x z", "roof": "kind pitch axis color",
+        "lot": "x z size ground patches objects items", "patches": "x z w d material shape",
+        "objects": "kind x z w d h angle",
     }
 
     def walk(value, field):
@@ -97,16 +99,17 @@ def validate_fields(d):
         elif isinstance(value, str):
             require(len(value) <= 64 and not re.search(r"[\x00-\x1f<>:/\\@]", value), "住宅含不适合公开的字段")
 
-    require(isinstance(d, dict) and type(d.get("version")) is int and d["version"] in (15,17,18,19,20),
+    require(isinstance(d, dict) and type(d.get("version")) is int and d["version"] in (15,17,18,19,20,21),
             "需要 V0.34 编辑器导出的完整住宅")
     walk(d, "root")
+    require((d["version"]==21)==("lot" in d),"庭院住宅需要 version 21 与 lot 字段")
     require(isinstance(levels(d), list) and 1 <= len(levels(d)) <= 32, "楼层数量异常")
     for l in levels(d):
         require(isinstance(l["items"], list) and len(l["items"]) <= 160 and l.get("room"), "楼层数据异常")
         for row in l["items"]:
             require(isinstance(row, list) and 7 <= len(row) <= 9 and type(row[0]) is int and
                     all(type(n) in (float, int) for n in row[1:7]), "家具引用无效")
-    require(any(l["items"] for l in levels(d)), "空白方案不能作为成品收录")
+    require(any(l["items"] for l in levels(d)) or d.get("lot",{}).get("items") or d.get("lot",{}).get("objects"), "空白方案不能作为成品收录")
     encode(d)
 
 
@@ -117,6 +120,7 @@ def model_id(payload):
 
 def dependencies(root, house, names):
     counts = Counter(row[0] for level in levels(house) for row in level["items"])
+    counts.update(row[0] for row in house.get("lot",{}).get("items",[]))
     custom = house.get("customFurniture", [])
     require(isinstance(custom, list) and len(custom) == sum(i >= 10000000 for i in counts), "自定义素材数量不符")
     resolved = {}
@@ -213,7 +217,7 @@ def metadata(root, names, key, version, title, author, files):
     return dict(format=META, **entry, levels=info, dependencies=deps,
                 files={n:digest(raw) for n,raw in files.items()},
                 builtin=dict(revision=REVISION, models=UPSTREAM+"models.json", sha256=MODELS_SHA),
-                editor="0.34", saveVersion=house["version"])
+                editor="lot-beta" if house.get("lot") else "0.34", saveVersion=house["version"])
 
 
 def summary(meta):
@@ -328,10 +332,13 @@ def add(args, sdk, models, names):
     else:
         require(args.editor, "直接导入存档请用 --editor 指定本地 V0.34 HTML")
         house = source
+    if house.get("lot") is not None:
+        require(args.editor, "庭院住宅必须使用新版本编辑器实际回读验收")
     title = label(args.name or source.get("name",""))
     author = label(args.author)
     dependencies(ROOT,house,names)
     subset = {str(r[0]):models[str(r[0])] for l in levels(house) for r in l["items"] if r[0]<10000000}
+    subset.update({str(r[0]):models[str(r[0])] for r in house.get("lot",{}).get("items",[]) if r[0]<10000000})
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser = launch(pw,sdk)
