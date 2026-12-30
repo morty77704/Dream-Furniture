@@ -48,3 +48,9 @@ git push origin HEAD:main
 ## 工具自测
 
 `python -B test_library.py ../kit` 使用临时目录验证更新、缺件、篡改与隐私边界。运行 `python library.py --sdk ../kit check` 校验图鉴及全部版本。工具只在本地生成文件，不代发消息或执行 Git 推送。
+
+## 在线 3D 作品馆
+
+[作品馆源码与部署说明](gallery/README.md) · [住宅素材库](HOUSES.md)
+
+家具馆与住宅馆读取仓库双索引，支持实时旋转、缩放、配色、楼层/房间切换，以及家具或住宅原始 JSON 下载。GitHub Pages 工作流按固定公开 SDK 构建；每次入库更新后自动部署。
