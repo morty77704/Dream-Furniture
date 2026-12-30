@@ -1,0 +1,50 @@
+name: Publish 3D gallery
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "index.json"
+      - "models/**"
+      - "houses/**"
+      - "gallery/**"
+      - ".github/workflows/gallery-pages.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: gallery-pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: morty77704/Dream-Workshop
+          ref: aa460a03fa650ec81dacc50bbbd12505145eefaa
+          path: .sdk-renderer
+          sparse-checkout: |
+            sdk/architecture/renderer
+            sdk/furniture
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - run: python gallery/build.py --sdk .sdk-renderer --out _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
