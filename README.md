@@ -1,5 +1,7 @@
 # 筑梦工坊 · 家具素材库
 
+[住宅图鉴](houses/GALLERY.md) · [住宅索引](houses/index.json) · [住宅入库与作品馆接口](HOUSES.md)
+
 [浏览图鉴](GALLERY.md) · [机器可读索引](index.json) · [家具创作与委托](https://github.com/morty77704/Dream-Workshop/tree/main/sdk/commissions)
 
 公开仓库。编辑器 V0.34 起自动读 main 上的 index.json。按需下载模型，使用编号与版本引用，不覆盖旧版本。首批 studio 系列来自已公开的[筑梦工坊家具示例](https://github.com/morty77704/Dream-Workshop/releases/tag/v0.30.3)。
