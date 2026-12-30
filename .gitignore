@@ -6,3 +6,6 @@ order.json
 receipt.json
 review.png
 .env*
+checks/
+request.json
+verdict.json

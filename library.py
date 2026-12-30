@@ -49,7 +49,7 @@ def sdk(folder):
     path = Path(folder).resolve()
     if (path / "sdk/commissions/commission.py").is_file():
         path = path / "sdk/commissions"
-    require((path / "commission.py").is_file(), "请用 --sdk 指定已解压的 V0.33.1 委托包或 Dream-Workshop 目录")
+    require((path / "commission.py").is_file(), "请用 --sdk 指定已解压的 V0.34.1 委托包或 Dream-Workshop 目录")
     sys.path.insert(0, str(path))
     import commission
     return commission
@@ -113,6 +113,26 @@ def validate(root, c):
     return rows, seen
 
 
+def approved_source(c, work, raw):
+    """Match the canonical model to the last approved audit round, entirely locally."""
+    require(work, "独立作品需 --audit 指向审核工作目录（包含 r0），先完成 audit.py decide")
+    folder = Path(work)
+    require(folder.is_dir() and (folder/"r0").is_dir(), "请指定含 r0 的审核根目录，不能只交 verdict.json")
+    audit = c.audit_module()
+    status, latest, req, verdict = audit.current(folder)
+    if status == "new" and req:
+        raise ValueError("上一轮已退回，请修改并重新送审")
+    require(status == "approved" and verdict and verdict.get("decision") == "pass",
+            f"尚无正式通过回执，审核状态为 {status}")
+    rounds = {p.name for p in folder.iterdir() if re.fullmatch(r"r[0-9]+", p.name)}
+    require(rounds == {f"r{i}" for i in range(req["round"]+1)} and latest == folder/f'r{req["round"]}',
+            "审核轮次不完整或存在其他版本，请核对最新一轮")
+    require(req.get("views") == list(audit.VIEWS) and isinstance(req.get("questions"), dict),
+            "审核请求缺少完整的五面检查信息")
+    require(digest(raw) == req["files"]["design.json"], "当前作品与审核通过的版本不同，请重新送审")
+    return dict(mode=audit.mode_of(req), round=req["round"])
+
+
 def add(root, c, args):
     require(args.public_ok, "仅在已获准公开作品和署名后使用 --public-ok")
     key = slug(args.id)
@@ -122,6 +142,7 @@ def add(root, c, args):
     version = current + 1
     path = Path(args.source)
     if path.is_dir():
+        require(not args.audit, "委托交付目录请使用 --order，独立作品文件才使用 --audit")
         require(args.order is not None, "委托交付目录需要 --order 和原委托单")
         order = c.checked(c.read_json(args.order))
         c.receive(order, path)
@@ -129,6 +150,8 @@ def add(root, c, args):
     else:
         require(args.order is None, "委托作品请提供完整交付目录")
     obj, raw, info = model_info(c, path)
+    if args.order is None:
+        approved_source(c, args.audit, raw)
     require(digest(raw) not in seen, "这份模型已经收录，无需重复提交")
     author = label(args.author)
     from furniture import snapshots
@@ -172,7 +195,9 @@ def main():
     a = sub.add_parser("add")
     a.add_argument("id")
     a.add_argument("source", help="已验收的交付目录，或获准公开的独立作品 JSON")
-    a.add_argument("--order")
+    evidence = a.add_mutually_exclusive_group(required=True)
+    evidence.add_argument("--order", help="委托作品的原委托单")
+    evidence.add_argument("--audit", help="独立作品的审核工作目录，包含 r0 等轮次")
     a.add_argument("--author", required=True)
     a.add_argument("--previous", type=int, default=0)
     a.add_argument("--public-ok", action="store_true")
@@ -191,5 +216,5 @@ def main():
 if __name__ == "__main__":
     try:
         print(json.dumps(main(), ensure_ascii=False, allow_nan=False, indent=2))
-    except (OSError, ValueError, KeyError, TypeError, RuntimeError, ImportError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError, ImportError) as exc:
         sys.exit(f"未完成 · {exc}")

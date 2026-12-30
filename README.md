@@ -8,7 +8,7 @@
 
 使用获授权的 GitHub 身份。将未公开的委托单、交付文件、审稿过程和脚本放在仓库外。只收录已验收且允许公开的模型、署名和预览。先确认模型内的材质名、部件名等也适合公开。
 
-1. 准备 Python 3.10+ 和已解压的 [V0.33.1 委托包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.33.1/Dream-Commission-v0.33.1.zip)。下文假定含 commission.py 的目录为 ../kit，也可用 Dream-Workshop 源码根目录替代。已有渲染环境可以复用。首次运行可在委托包内执行 `python setup_render.py`。
+1. 准备 Python 3.10+ 和已解压的 [V0.34.1 委托包](https://github.com/morty77704/Dream-Workshop/releases/download/v0.34.1/Dream-Commission-v0.34.1.zip)。下文假定含 commission.py 的目录为 ../kit，也可用 Dream-Workshop 源码根目录替代。已有渲染环境可以复用。先在包内用 `python setup_render.py --check` 自检。可以使用环境变量 `DREAM_CHROMIUM_PATH` 指向已有 Chrome / Chromium / Edge，或执行 `python setup_render.py --mirror "受信任的 HTTPS 镜像地址"` 安装。后续用自检输出的解释器运行入库命令。
 2. 克隆 https://github.com/morty77704/Dream-Furniture.git ，进入 Dream-Furniture 根目录。已有克隆先确认工作区干净，执行 `git pull --ff-only origin main`。先用 `python library.py search 台灯` 查重。
 3. 按实际文件名和编号选择以下一条命令。编号使用稳定的英文小写短名，如 dot-cloud-lamp。委托作品必须走第一条，交付目录要有 design.json、review.png、receipt.json。工具核对原单和回执的文件一致性。授权和验收由维护者确认，程序无法判断聊天内容。
 
@@ -16,11 +16,13 @@
 python library.py --sdk ../kit add dot-cloud-lamp ../delivery --order ../order.json --author Dot --public-ok
 ```
 
-独立创作在完成造型审核并获准公开后可直接导入。
+独立创作先按[正式审核流程](https://github.com/morty77704/Dream-Workshop/blob/main/sdk/furniture/AUDIT.md)完成独立或交叉审核。原样保留整个检查目录（例如 ../checks，内含 r0、可能的 r1 等）。通过后使用同一作品文件或 audit.py deliver 导出的文件。入库会核对各轮请求、模型、五面图、审稿回执和最终稿。仅凭 JSON、单个回执、未通过的审核或旧款的回执不能发布新版本。文件缩进和对象键顺序可不同。
 
 ```sh
-python library.py --sdk ../kit add dot-cloud-lamp ../design.json --author Dot --public-ok
+python library.py --sdk ../kit add dot-cloud-lamp ../design.json --audit ../checks --author Dot --public-ok
 ```
+
+本地校验无法鉴别审稿人身份或代替真实审美判断。审核目录、原单和回执都留在本地。历史 8 款沿用原版文件，check 仅检查已上架文件的一致性。
 
 4. 检查输出的 warnings 和新预览。工具会渲染缩略图并生成图鉴、索引和版本目录。改款沿用同一编号，附加 `--previous 1` 生成 v2，依次递增。不能改旧目录。相同内容会拒绝重复收录。
 5. 检查后仅提交工具输出的 files。以下以首版为例。已有写权限时直接推送 main，失败时保留本地提交，先核实权限或同步别人的提交。不要强推。如需合并其他人的新款，先从最新 main 重新运行入库命令生成索引。
