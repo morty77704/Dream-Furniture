@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.build-*/
+.venv/
+order.json
+receipt.json
+review.png
+.env*
