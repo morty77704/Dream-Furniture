@@ -35,12 +35,24 @@ with sync_playwright() as p:
         results.update({i:key for i in ids})
     assert len(results)==len(catalog)
     assert results["#furniture/dot-star-moon-lamp"]==results["#furniture/dot-xianju-lotus-lamp"]==results["#furniture/dot-xianju-stone-lantern"]=="lighting"
+    use.select_option("")
+    style.select_option("chinese-classical")
+    chinese={a.get_attribute("href") for a in page.locator(".cards .card").all()}
+    assert len(chinese)==27
+    style.select_option("xianxia")
+    fantasy={a.get_attribute("href") for a in page.locator(".cards .card").all()}
+    assert len(fantasy)==3 and not chinese.intersection(fantasy)
+    assert fantasy=={"#furniture/dot-xianju-alchemy-cauldron","#furniture/dot-xianju-lotus-lamp","#furniture/dot-xianju-meditation-seat"}
+    style.select_option("european")
+    assert page.locator(".card").count()==0
+    assert page.get_by_text("欧式经典家具暂未收录。").is_visible()
+    assert page.get_by_role("link",name="查看已收录的欧式建筑构件").get_attribute("href")=="./components.html?style=european"
     use.select_option("lighting")
     style.select_option("modern")
     assert page.locator(".card").count()==1
     assert "星眠" in page.locator(".card").inner_text()
     style.select_option("xianxia")
-    assert page.locator(".card").count()==2
+    assert page.locator(".card").count()==1
     search.fill("落地灯")
     assert page.locator(".card").count()==1
     assert "照月" in page.locator(".card").inner_text()
@@ -59,7 +71,16 @@ with sync_playwright() as p:
     page.get_by_role("link",name="构件馆",exact=True).click()
     page.locator("#native-stage[data-ready]").wait_for()
     assert page.locator("#native-rows button").count()==len(components)
-    page.locator("#native-style").select_option("european")
+    page.locator("#native-style").select_option("chinese-classical")
+    ancient={a.get_attribute("data-id") for a in page.locator("#native-rows button").all()}
+    assert len(ancient)==14
+    page.locator("#native-style").select_option("xianxia")
+    magic={a.get_attribute("data-id") for a in page.locator("#native-rows button").all()}
+    assert magic=={"fantasy.spirit-crystal","fantasy.formation"}
+    assert not ancient.intersection(magic)
+    page.goto(base+"components.html?style=european")
+    page.locator("#native-rows button").first.wait_for()
+    assert page.locator("#native-style").input_value()=="european"
     assert page.locator("#native-rows button").count()==7
     page.locator('[data-id="window.euro-arch"]').click()
     page.locator('#native-stage[data-ready="window.euro-arch"]').wait_for(timeout=60000)
@@ -73,7 +94,7 @@ with sync_playwright() as p:
     assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
     mobile.get_by_role("combobox",name="家具用途").select_option("lighting")
     mobile.get_by_role("combobox",name="家具风格").select_option("xianxia")
-    assert mobile.locator(".card").count()==2
+    assert mobile.locator(".card").count()==1
     mobile.screenshot(path=str(root.parent/"facets-mobile.png"))
     b.close()
     print(f"PASS: {len(catalog)} furniture / {len(set(results.values()))} groups; combined filters, search, view reset, mobile, {len(components)} components and European window JSON")

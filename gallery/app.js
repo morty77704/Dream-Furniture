@@ -1,4 +1,4 @@
-import { furnitureFacets, furnitureGroups, furnitureStyles } from "./taxonomy.js";
+import { furnitureFacets, furnitureGroups, styleOptions, styleLabel } from "./taxonomy.js";
 const app = document.querySelector("#app"),
   toastEl = document.querySelector("#toast"),
   dialog = document.querySelector("#component"),
@@ -200,7 +200,7 @@ function card(item, kind) {
     el(
       "span",
       "",
-      kind === "furniture" ? "V" + item.version : item.rooms + " 个空间",
+      kind === "furniture" ? furnitureFacets(item).styleLabels[0] + " · V" + item.version : item.rooms + " 个空间",
     ),
   );
   append(
@@ -339,7 +339,7 @@ function collection(kind) {
   );
   const style = kind === "furniture" ? selectOptions(
     "家具风格",
-    [["", "全部风格"], ...furnitureStyles.filter(([id]) => arr.some(i => furnitureFacets(i).styles.includes(id)))],
+    [["", "全部风格"], ...styleOptions(arr, i => furnitureFacets(i).primary)],
     v => { state.style = v; update(); },
     state.style,
   ) : null;
@@ -386,7 +386,7 @@ function collection(kind) {
             .toLowerCase()
             .includes(q)) &&
         (!state.author || i.author === state.author) &&
-        (!state.style || !facets || facets.styles.includes(state.style)) &&
+        (!state.style || !facets || facets.primary === state.style) &&
         (!state.category ||
           (facets ? facets.group === state.category : state.category === "multi"
             ? i.floors > 1
@@ -399,7 +399,14 @@ function collection(kind) {
     count.textContent = list.length + " / " + arr.length + " 件作品";
     grid.replaceChildren(...list.map((i) => card(i, kind)));
     if (!list.length) {
-      const empty = el("div", "empty", "没有匹配的作品。换个关键词试试。");
+      const noStyle = kind === "furniture" && state.style &&
+        !arr.some(i => furnitureFacets(i).primary === state.style);
+      const empty = el("div", "empty", noStyle
+        ? styleLabel(state.style) + "家具暂未收录。"
+        : "没有匹配的作品。换个关键词试试。");
+      if (noStyle && state.style === "european") {
+        empty.append(el("br"), link("查看已收录的欧式建筑构件 ↗", "./components.html?style=european", "facet-link"));
+      }
       empty.style.gridColumn = "1/-1";
       grid.append(empty);
     }

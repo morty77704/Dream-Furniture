@@ -37,16 +37,48 @@ const useRules = [
   ["storage", /柜|博古架|卷轴架|书架|收纳|置物架|衣架|陈列架/],
   ["garden", /庭院|园林|建筑|栏杆|铺地|水景|假山|景观/],
 ];
+// Store a single primary visual style per reviewed asset. An item's series or
+// compatibility with another style is not its primary style.
 const knownStyle = {
-  "dot-record-cabinet": ["vintage"],
-  "dot-star-moon-lamp": ["modern"],
-  "studio-cabinet": ["modern"],
-  "studio-cat-tower": ["modern"],
-  "studio-chair": ["modern"],
-  "studio-hydrangea": ["modern"],
-  "studio-moon-pillow": ["modern"],
-  "studio-orchid": ["modern"],
-  "studio-table": ["modern"],
+  "dot-record-cabinet": "vintage",
+  "dot-star-moon-lamp": "modern",
+  "dot-xianju-alchemy-cauldron": "xianxia",
+  "dot-xianju-ancient-well": "chinese-classical",
+  "dot-xianju-apothecary-cabinet": "chinese-classical",
+  "dot-xianju-arched-bridge": "chinese-classical",
+  "dot-xianju-bamboo-grove": "chinese-classical",
+  "dot-xianju-canopy-bed": "chinese-classical",
+  "dot-xianju-carved-window": "chinese-classical",
+  "dot-xianju-curio-shelf": "chinese-classical",
+  "dot-xianju-incense": "chinese-classical",
+  "dot-xianju-landscape-scroll": "chinese-classical",
+  "dot-xianju-lotus-lamp": "xianxia",
+  "dot-xianju-lotus-pool": "chinese-classical",
+  "dot-xianju-luohan": "chinese-classical",
+  "dot-xianju-meditation-seat": "xianxia",
+  "dot-xianju-moon-gate": "chinese-classical",
+  "dot-xianju-moon-screen": "chinese-classical",
+  "dot-xianju-pavilion": "chinese-classical",
+  "dot-xianju-plum-tree": "chinese-classical",
+  "dot-xianju-qin-desk": "chinese-classical",
+  "dot-xianju-rockery": "chinese-classical",
+  "dot-xianju-roundback-chair": "chinese-classical",
+  "dot-xianju-scroll-rack": "chinese-classical",
+  "dot-xianju-stone-bench": "chinese-classical",
+  "dot-xianju-stone-lantern": "chinese-classical",
+  "dot-xianju-stone-paving": "chinese-classical",
+  "dot-xianju-stone-railing": "chinese-classical",
+  "dot-xianju-tea-service": "chinese-classical",
+  "dot-xianju-tea-table": "chinese-classical",
+  "dot-xianju-veranda-bay": "chinese-classical",
+  "dot-xianju-writing-desk": "chinese-classical",
+  "studio-cabinet": "modern",
+  "studio-cat-tower": "modern",
+  "studio-chair": "modern",
+  "studio-hydrangea": "modern",
+  "studio-moon-pillow": "modern",
+  "studio-orchid": "modern",
+  "studio-table": "modern"
 };
 const styleRules = [
   ["xianxia", /修仙|玄幻|炼丹|修炼|仙侠/],
@@ -60,19 +92,44 @@ const styleRules = [
 const groupLabels = new Map(furnitureGroups);
 const styleLabels = new Map(furnitureStyles);
 
+function validStyle(tag) {
+  return styleLabels.has(tag) && tag !== "unclassified";
+}
+
+export function styleLabel(tag) {
+  return styleLabels.get(tag) || styleLabels.get("unclassified");
+}
+
+// Fixed option set; empty styles remain visible so the collection's gaps are
+// honest and future pieces can be found under the same family.
+export function styleOptions(items, primary) {
+  const counts = new Map();
+  for (const item of items) {
+    const key = primary(item);
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return furnitureStyles
+    .filter(([id]) => id !== "unclassified" || counts.has(id))
+    .map(([id,label]) => [id, `${label}（${counts.get(id) || 0}）`]);
+}
+
 export function furnitureFacets(item) {
   const category = String(item.category || "");
   const group = useRules.find(([, pattern]) => pattern.test(category))?.[0] || "other";
-  // Explicit tags are optional in future index entries; existing records are
-  // classified without rewriting the versioned model or its checksum.
-  const supplied = Array.isArray(item.styleTags)
-    ? item.styleTags.filter(tag => styleLabels.has(tag) && tag !== "unclassified")
-    : [];
-  const styles = supplied.length ? supplied
-    : knownStyle[item.id] || (String(item.id || "").startsWith("dot-xianju-")
-      ? ["chinese-classical", "xianxia"]
-      : styleRules.filter(([, pattern]) => pattern.test(category)).map(([tag]) => tag));
-  const normalized = [...new Set(styles.length ? styles : ["unclassified"])];
-  return { group, groupLabel: groupLabels.get(group), styles: normalized,
-    styleLabels: normalized.map(tag => styleLabels.get(tag)) };
+  const explicit = validStyle(item.primaryStyle) ? item.primaryStyle : null;
+  const supplied = Array.isArray(item.styleTags) ? item.styleTags.find(validStyle) : null;
+  const primary = explicit || knownStyle[item.id] || supplied
+    || styleRules.find(([, pattern]) => pattern.test(category))?.[0] || "unclassified";
+  return { group, groupLabel: groupLabels.get(group), primary,
+    styles: [primary], styleLabels: [styleLabel(primary)] };
+}
+
+// The SDK's styleTags express what an asset can accompany, not its exclusive
+// catalog classification. Do not modify those tags or construction semantics.
+export function componentPrimaryStyle(row) {
+  if (validStyle(row.primaryStyle)) return row.primaryStyle;
+  const tags = Array.isArray(row.styleTags) ? row.styleTags.filter(validStyle) : [];
+  if (row.family === "fantasy" && tags.includes("xianxia")) return "xianxia";
+  if (tags.includes("chinese-classical")) return "chinese-classical";
+  return tags[0] || "unclassified";
 }
