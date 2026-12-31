@@ -1,10 +1,11 @@
 # 筑梦工坊 · 家具图鉴
 
-共 38 款。尺寸为估算宽 × 高 × 深，单位为米。
+共 39 款。尺寸为估算宽 × 高 × 深，单位为米。
 
 | 预览 | 作品 | 类别 | 设计师 | 尺寸 | 建房引用 |
 | --- | --- | --- | --- | --- | --- |
 | ![预览](models/dot-record-cabinet/v1/preview.png) | [浮声 · 黑胶唱片柜](models/dot-record-cabinet/v1/design.json) | 唱片收纳边柜 | Dot | 0.98 × 0.9046 × 0.459 | `@dot-record-cabinet/v1` |
+| ![预览](models/dot-star-moon-lamp/v1/preview.png) | [星眠·月亮抱星星](models/dot-star-moon-lamp/v1/design.json) | 桌面小夜灯 | Dot | 0.218 × 0.316 × 0.218 | `@dot-star-moon-lamp/v1` |
 | ![预览](models/dot-xianju-alchemy-cauldron/v1/preview.png) | [熔月 · 云纹灵丹鼎](models/dot-xianju-alchemy-cauldron/v1/design.json) | 修仙丹炉 | Dot | 1.15 × 1.222 × 0.806 | `@dot-xianju-alchemy-cauldron/v1` |
 | ![预览](models/dot-xianju-ancient-well/v1/preview.png) | [汲月 · 八方古井](models/dot-xianju-ancient-well/v1/design.json) | 庭院井 | Dot | 2.204 × 2.564 × 1.724 | `@dot-xianju-ancient-well/v1` |
 | ![预览](models/dot-xianju-apothecary-cabinet/v1/preview.png) | [百草 · 抱月药柜](models/dot-xianju-apothecary-cabinet/v1/design.json) | 古风药柜 | Dot | 1.416 × 1.79 × 0.54 | `@dot-xianju-apothecary-cabinet/v1` |
