@@ -5,7 +5,6 @@ import hashlib
 import shutil
 
 ROOT=Path(__file__).resolve().parent.parent
-REVISION="aa460a03fa650ec81dacc50bbbd12505145eefaa"
 ARTIFACTS={
     "sdk/architecture/renderer/graphics.js":("gallery/vendor/architecture/graphics.js","63a466b0f973db3c40bab50f641d40cf91a5c65e75b9c85bca1ae56a416f64e7"),
     "sdk/architecture/renderer/native-architecture.cjs":("gallery/vendor/architecture/native-architecture.js","a6886364c4a53cf2530dcb144a6b2ca24e1f5e0aecdf2ede3cd81878c0851257"),

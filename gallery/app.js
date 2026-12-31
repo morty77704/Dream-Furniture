@@ -662,6 +662,24 @@ function componentButtons(meta, onSelect, scope = null) {
   }
   return box;
 }
+function requiredEditor(house) {
+  if (house.version === 22) {
+    const european = (house.levels || [house]).some(level =>
+      (level.room?.doors || []).some(d => d.kind === "euro-panel") ||
+      (level.room?.windows || []).some(w => w.kind === "euro-arch") ||
+      (level.room?.railings || []).some(r => ["euro-colonnade","euro-balustrade"].includes(r[2])) ||
+      (level.finishes?.floors || []).some(f => f.style?.id === "euro-marble") ||
+      (level.finishes?.walls || []).some(f => f.style?.id === "euro-boiserie") ||
+      level.finishes?.facade?.base?.id === "euro-limestone" ||
+      (level.finishes?.facade?.faces || []).some(f => f.style?.id === "euro-limestone")
+    );
+    return european
+      ? "V22 · 含欧式原生构件：请使用「筑梦工坊-欧式构件Beta.html」或更新版本。早期构件 Beta2 虽同为 V22，但无法打开此住宅。"
+      : "V22 · 含原生建筑/灵境构件：使用构件 Beta V0.37 或更新的欧式构件 Beta 编辑器。";
+  }
+  if (house.lot) return "V21 · 含独立庭院：使用庭院 Beta 2 或更新编辑器，旧版 V0.34 无法打开。";
+  return "";
+}
 async function houses(item) {
   const { s, p, alive } = startDetail(item, "houses");
   append(
@@ -685,9 +703,11 @@ async function houses(item) {
     roomPills,
   );
   s.wrap.prepend(floorPanel);
+  const editorNote = el("p", "desc", "正在确认住宅所需的编辑器版本…");
   section(
     p,
     "获取住宅",
+    editorNote,
     button("↓ 下载完整住宅 JSON", "primary", () =>
       download(item.house, item.id + "-v" + item.version + ".json"),
     ),
@@ -783,8 +803,8 @@ async function houses(item) {
   try {
     [meta, house] = await Promise.all([read(item.meta), read(item.house)]);
     if (!alive()) return;
-    if(house.version===22)compSection.prepend(el("p","desc","含原生建筑/灵境构件：请使用构件 Beta V0.37 编辑器打开 version 22 存档。"));
-    else if (house.lot) compSection.prepend(el("p", "desc", "含独立庭院：下载后请使用庭院 Beta 2 或兼容编辑器，旧版 V0.34 无法打开 version 21 存档。"));
+    editorNote.textContent = requiredEditor(house);
+    editorNote.hidden = !editorNote.textContent;
     fb = selectionButtons(
       floorPills,
       [
@@ -819,6 +839,7 @@ async function houses(item) {
     s.ready();
   } catch (e) {
     if (alive()) {
+      if (!house) editorNote.textContent = "无法读取住宅存档版本；请使用最新版构件编辑器。";
       s.fail(e);
       floorPanel.append(
         el("p", "desc", "实时场景未就绪，原始文件及预览仍可使用。"),
