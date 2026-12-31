@@ -6,13 +6,19 @@
 - 住宅：整栋外观（有屋顶的完整住宅）、楼层剖视、房间入口、组件点选、原始存档和设计稿下载。内置部件另有公开渲染器格式的几何下载（不是可直接导入的独立家具 JSON）。
 - 数据与显示全程只读，不访问编辑器、审稿或私有数据，不提交用户交互信息。
 
+## 素材分类
+
+家具馆使用固定的用途大类与独立风格筛选，支持叠加作者和关键词。旧 `category` 仍作为具体类型供详情和搜索使用，模型、编号、版本及哈希均不变。分类规则位于 `gallery/taxonomy.js`；新增家具优先复用既有用途，无法匹配时归入“其他家具”，不自动新建类别。风格可读取未来索引提供的明确 `styleTags`（若入库工具尚不生成该字段，维护 `taxonomy.js` 的映射即可，不要手改生成索引），旧资产由已核对的系列/作品映射分类，无法确定时显示“待分类”。
+
+构件馆读取 `components/index.json`（建筑原生构件、庭院景观、墙地与饰面、玄幻灵境），可按风格筛选。原生构件与普通家具 JSON 格式不同；V22 样例需相应 Beta 编辑器。
+
 ## 运行
 
 使用公开 Dream-Workshop 固定渲染版本（需保留许可证）：
 
 ```sh
 git clone https://github.com/morty77704/Dream-Workshop.git ../Dream-Workshop
-git -C ../Dream-Workshop checkout aa460a03fa650ec81dacc50bbbd12505145eefaa
+git -C ../Dream-Workshop checkout ddab84628a6c67c6f866cbe981c5bdfcba088dbc
 python gallery/build.py --sdk ../Dream-Workshop --out ../gallery-out
 python -m http.server 8080 --directory ../gallery-out
 ```

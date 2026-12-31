@@ -53,4 +53,6 @@ git push origin HEAD:main
 
 [作品馆源码与部署说明](gallery/README.md) · [住宅素材库](HOUSES.md)
 
-家具馆与住宅馆读取仓库双索引，支持实时旋转、缩放、配色、楼层/房间切换，以及家具或住宅原始 JSON 下载。GitHub Pages 工作流按固定公开 SDK 构建；每次入库更新后自动部署。
+[原生建筑构件索引](components/index.json) · [在线构件馆](https://morty77704.github.io/Dream-Furniture/gallery/components.html)
+
+家具馆、住宅馆和构件馆读取各自的索引，支持实时旋转、缩放、配色、用途与风格筛选、楼层/房间切换，以及家具或住宅原始 JSON 下载。GitHub Pages 工作流按固定公开 SDK 构建；每次入库更新后自动部署。

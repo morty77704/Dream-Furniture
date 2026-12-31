@@ -1,3 +1,4 @@
+import { furnitureFacets, furnitureGroups, furnitureStyles } from "./taxonomy.js";
 const app = document.querySelector("#app"),
   toastEl = document.querySelector("#toast"),
   dialog = document.querySelector("#component"),
@@ -9,6 +10,7 @@ const state = {
   view: "furniture",
   search: "",
   category: "",
+  style: "",
   author: "",
   sort: "default",
   token: 0,
@@ -184,7 +186,7 @@ function card(item, kind) {
       "span",
       "chip",
       kind === "furniture"
-        ? item.category
+        ? furnitureFacets(item).groupLabel
         : item.kind === "interior"
           ? "室内样板"
           : item.floors + " 层住宅",
@@ -320,21 +322,27 @@ function collection(kind) {
   append(search, icon, input);
   const categories =
     kind === "furniture"
-      ? [...new Set(arr.map((i) => i.category))].map((x) => [x, x])
+      ? furnitureGroups.filter(([id]) => arr.some(i => furnitureFacets(i).group === id))
       : [
           ["house", "完整住宅"],
           ["interior", "室内样板"],
           ["multi", "多层住宅"],
         ];
   const cat = selectOptions(
-    "作品类型",
-    [["", "全部类型"], ...categories],
+    kind === "furniture" ? "家具用途" : "作品类型",
+    [["", kind === "furniture" ? "全部用途" : "全部类型"], ...categories],
     (v) => {
       state.category = v;
       update();
     },
     state.category,
   );
+  const style = kind === "furniture" ? selectOptions(
+    "家具风格",
+    [["", "全部风格"], ...furnitureStyles.filter(([id]) => arr.some(i => furnitureFacets(i).styles.includes(id)))],
+    v => { state.style = v; update(); },
+    state.style,
+  ) : null;
   const authors = [...new Set(arr.map((i) => i.author))];
   const auth = selectOptions(
     "作者",
@@ -360,7 +368,7 @@ function collection(kind) {
     ),
     count = el("span", "count"),
     grid = el("div", "cards");
-  append(toolbar, search, cat, auth, sort, count);
+  append(toolbar, search, cat, style, auth, sort, count);
   append(app, h, head, toolbar, grid);
   input.addEventListener("input", () => {
     state.search = input.value;
@@ -369,18 +377,20 @@ function collection(kind) {
   function update() {
     let list = arr.filter((i) => {
       const q = state.search.trim().toLowerCase();
+      const facets = kind === "furniture" ? furnitureFacets(i) : null;
       return (
         (!q ||
-          [i.name, i.author, i.id, i.category, i.ref, ...(i.furniture || [])]
+          [i.name, i.author, i.id, i.category, i.ref, facets?.groupLabel, ...(facets?.styleLabels || []), ...(i.furniture || [])]
             .filter(Boolean)
             .join(" ")
             .toLowerCase()
             .includes(q)) &&
         (!state.author || i.author === state.author) &&
+        (!state.style || !facets || facets.styles.includes(state.style)) &&
         (!state.category ||
-          (state.category === "multi"
+          (facets ? facets.group === state.category : state.category === "multi"
             ? i.floors > 1
-            : (i.category || i.kind) === state.category))
+            : i.kind === state.category))
       );
     });
     if (state.sort === "name")
@@ -535,7 +545,7 @@ function startDetail(item, kind) {
         : "FURNITURE / " + item.category,
     ),
     el("h1", "", item.name),
-    el("p", "byline", item.author + " · 版本 V" + item.version),
+    el("p", "byline", item.author + " · 版本 V" + item.version + (kind === "furniture" ? " · " + furnitureFacets(item).styleLabels.join(" / ") : "")),
   );
   append(grid, s.wrap, p);
   append(app, crumbs, grid);
@@ -1013,6 +1023,7 @@ function handleRoute() {
   if (kind !== state.view) {
     state.search = "";
     state.category = "";
+    state.style = "";
     state.author = "";
   }
   state.view = kind;

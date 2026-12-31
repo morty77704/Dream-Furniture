@@ -23,8 +23,12 @@ const usesOrchid = items.filter(item => item.furniture.includes("@studio-orchid/
 - `houses/<id>/v<版本>/meta.json` 为 `dream-residence/1`。levels 中的 floor 从 1 开始，preview 是该层实景。rooms 的 index 从 0 开始，items 是**本层**存档中家具行的下标数组，按家具中心归属。没有命名的空间使用序号。有些房间的家具在原存档中并不连续，单独展示时按这些下标筛选并重映射 supports，避免切错房间。
 - 卡片的 furniture 是去重引用数组，支持从家具反查住宅。点击家具时，以家具行的第一项数字编号查找 meta.dependencies 的 id。每项还有 name、ref、source、count。内置家具为 `builtin:数字`，固定资源版本和 SHA-256 见 meta.builtin。云端家具为 `@作者短名-作品/v版本`，使用该条 model 路径或房内 customFurniture[embeddedIndex]，别自动换到最新版。sha256 指公开模型原始文件的摘要。meta.files 中的文件名相对该版本目录。
 - 家具行形如 `[id,x,z,角度,sx,sy,sz,款式键?,离地高度?]`。长度以米计，支持第 8 项配色与第 9 项高度。supports 每行是摆件和桌子的本层行号。房屋为 version 15 的单层场景，或包含 levels 的多层格式。可用 `house.levels ?? [{...house,height:2.85,following:false}]` 统一遍历。不要将单层 JSON 的字段丢弃。
-- [公开渲染组件](https://github.com/morty77704/Dream-Workshop/tree/aa460a03fa650ec81dacc50bbbd12505145eefaa/sdk/architecture/renderer) 包含房屋、楼梯和内置家具的绘制逻辑。models.json 只需共享加载一次，建议先显示 cover，再加载用户选中的房子。公开渲染器原本用于内置家具，展示云端家具时应另用家具绘制组件并保留摆放与配色。可用《云栖茶室》核对 6 款云端家具和两件桌面摆件，用《月下小楼》核对双层与房间入口。可下载的 house.json 已内嵌使用到的云端家具，内置部分由 V0.34 编辑器随附。
+- [公开渲染组件](https://github.com/morty77704/Dream-Workshop/tree/ddab84628a6c67c6f866cbe981c5bdfcba088dbc/sdk/architecture/renderer) 包含房屋、楼梯和内置家具的绘制逻辑。models.json 只需共享加载一次，建议先显示 cover，再加载用户选中的房子。公开渲染器原本用于内置家具，展示云端家具时应另用家具绘制组件并保留摆放与配色。可用《云栖茶室》核对 6 款云端家具和两件桌面摆件，用《月下小楼》核对双层与房间入口。可下载的 house.json 已内嵌使用到的云端家具。普通旧版住宅继续使用原有兼容编辑器；含地皮的 V21 住宅需要庭院 Beta，含原生建筑的 V22 住宅需要 V0.37 构件 Beta（《白石公馆》需要新增欧式构件的版本）。
 - 若制作可独立运行的离线浏览包，需另附可复用的公开渲染组件、模型资源与相关许可证。展示内容按纯文本处理。此仓库不含私有编辑器源码。
+
+## 原生建筑构件
+
+[构件索引](components/index.json) 使用 `dream-components/1`，每条记录有稳定 ID、`family`（建筑、景观、饰面、灵境）、`attach`（附着位置）、`styleTags` 和可用变体。它们是 SDK 中具有建造语义的原生类型，而非普通家具设计 JSON；下载的是构件描述，建房智能体使用对应 ID 和 V0.37 Beta SDK 编译。构件馆可实时旋转模型并筛选风格。两套公开的 Beta 测试宅为《青檐·原生构件试验庭院》和《白石公馆·欧式构件试验宅》。
 
 ## 收录新作品
 
