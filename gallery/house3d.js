@@ -18,7 +18,7 @@ const ROOT = 'https://raw.githubusercontent.com/morty77704/Dream-Workshop/' + RE
 const CDN = 'https://cdn.jsdelivr.net/gh/morty77704/Dream-Workshop@' + RENDER_REVISION + '/sdk/architecture/renderer/';
 const GRAPHICS_SHA = '63a466b0f973db3c40bab50f641d40cf91a5c65e75b9c85bca1ae56a416f64e7';
 const MODEL_SHA = '2397b6e30dbf526c7dbea96434323a084e525bdaadde2077d8a4480345b6607b';
-let assetsPromise;
+let graphicsPromise, architecturePromise;
 const DEG = Math.PI / 180;
 const clamp = (n,a,b) => Math.max(a, Math.min(b,n));
 const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
@@ -34,22 +34,20 @@ async function readAsset(file) {
   }
   throw Error('建筑渲染资源无法加载：'+file+' · '+(last?.message||''));
 }
-async function ensureArchitecture(meta) {
-  const builtin=meta?.builtin;
-  if (builtin && (builtin.revision!==REVISION || builtin.sha256!==MODEL_SHA)) {
-    throw Error('该住宅使用尚未支持的内置家具版本，请下载原存档在匹配版本编辑器打开。');
-  }
-  if (!assetsPromise) assetsPromise=(async()=>{
-    const [source,rawModels] = await Promise.all([readAsset('graphics.js'),readAsset('models.json')]);
-    if (globalThis.crypto?.subtle) {
-      const digest=async bytes=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');
-      const [modelSHA,graphicsSHA]=await Promise.all([digest(rawModels),digest(source)]);
-      if (modelSHA!==MODEL_SHA||graphicsSHA!==GRAPHICS_SHA) throw Error('建筑渲染组件资源校验失败');
-    }
+async function verifyAsset(bytes, expected) {
+  if (!globalThis.crypto?.subtle) return;
+  const actual=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(actual!==expected) throw Error('建筑渲染组件资源校验失败');
+}
+
+// Standalone native geometry only needs Three and the procedural helpers.
+// Defer the much larger builtin model catalog until a furnished scene needs it.
+async function ensureGraphics() {
+  if (!graphicsPromise) graphicsPromise=(async()=>{
+    const source=await readAsset('graphics.js');
+    await verifyAsset(source,GRAPHICS_SHA);
     const sourceText=new TextDecoder().decode(source);
     // Export only: the trusted pinned script bundles the full Three namespace.
-    // Exposing it provides Raycaster/geometry utilities for selecting furniture,
-    // without changing any official renderer drawing or model-decoding logic.
     const exportStart='globalThis.DreamGraphics={shell:';
     if(!sourceText.includes(exportStart)) throw Error('建筑渲染模块版本不匹配');
     const patched=sourceText.replace(exportStart,'globalThis.DreamGraphics={Tfull:fs,initModels:models=>{g3=models},shell:');
@@ -64,11 +62,23 @@ async function ensureArchitecture(meta) {
     } finally { URL.revokeObjectURL(blobURL); }
     const g=globalThis.DreamGraphics;
     if(!g?.Tfull?.Raycaster) throw Error('建筑渲染组件未初始化');
+    return {g,T:g.Tfull};
+  })().catch(e=>{graphicsPromise=null;throw e;});
+  return graphicsPromise;
+}
+async function ensureArchitecture(meta) {
+  const builtin=meta?.builtin;
+  if (builtin && (builtin.revision!==REVISION || builtin.sha256!==MODEL_SHA)) {
+    throw Error('该住宅使用尚未支持的内置家具版本，请下载原存档在匹配版本编辑器打开。');
+  }
+  if (!architecturePromise) architecturePromise=(async()=>{
+    const [{g,T},rawModels]=await Promise.all([ensureGraphics(),readAsset('models.json')]);
+    await verifyAsset(rawModels,MODEL_SHA);
     const models=JSON.parse(new TextDecoder().decode(rawModels));
     g.initModels(models);
-    return {g,T:g.Tfull,models};
-  })().catch(e=>{assetsPromise=null;throw e;});
-  return assetsPromise;
+    return {g,T,models};
+  })().catch(e=>{architecturePromise=null;throw e;});
+  return architecturePromise;
 }
 
 export function normalizedLevels(house) {
@@ -451,7 +461,7 @@ export async function mountBuiltin(host,dependency,row,{onError}={}){
 // A native asset is a typed construction slot, not a downloadable furniture mesh.
 // Render with the exact same geometry builders used by the editor and house stage.
 export async function mountNativeComponent(host,entry,{onError,variant=0}={}){
-  const {T}=await ensureArchitecture(null);
+  const {T}=await ensureGraphics();
   const A=globalThis.DreamNativeArchitecture;
   function assemble(){
     const world=new T.Scene();world.background=new T.Color(0xf5f2eb);
