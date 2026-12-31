@@ -2,7 +2,7 @@
 
 下载「存档」可在筑梦工坊 V0.34 打开。点预览查看该版本的全部文件。
 
-## 成品住宅 · 14
+## 成品住宅 · 15
 
 | 预览 | 作品 | 作者 | 楼层 | 空间 | 家具 | 下载 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -20,6 +20,7 @@
 | [<img src="tea/v1/exterior.webp" width="210" alt="预览">](tea/v1) | 午后小间 | 筑梦工坊 · GPT | 1 | 1 | 4 | [存档](tea/v1/house.json) · [设计稿](tea/v1/plan.json) |
 | [<img src="terracotta/v1/exterior.webp" width="210" alt="预览">](terracotta/v1) | 赤瓦小舍 | 筑梦工坊 · GPT | 1 | 1 | 19 | [存档](terracotta/v1/house.json) |
 | [<img src="tide/v1/exterior.webp" width="210" alt="预览">](tide/v1) | 潮汐书屋 | 筑梦工坊 · GPT | 2 | 6 | 43 | [存档](tide/v1/house.json) · [设计稿](tide/v1/plan.json) |
+| [<img src="white-stone-manor-beta/v1/exterior.webp" width="210" alt="预览">](white-stone-manor-beta/v1) | 白石公馆·欧式构件试验宅 | Dot | 1 | 2 | 4 | [存档](white-stone-manor-beta/v1/house.json) · [设计稿](white-stone-manor-beta/v1/source-plan.json) |
 
 ## 室内样板 · 11
 

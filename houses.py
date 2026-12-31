@@ -103,12 +103,12 @@ def validate_fields(d):
             "需要 V0.34 编辑器导出的完整住宅")
     walk(d, "root")
     native=(d.get("roof") or {}).get("kind")=="xianxia" or any(
-        any(x.get("kind")=="lattice" for x in l["room"].get("doors",[])+l["room"].get("windows",[]))
-        or any(r[2] in ("colonnade","jade-railing","red-lattice-railing") for r in l["room"].get("railings",[]))
-        or any(r["style"]["id"] in ("chinese-panel","ink-plaster") for r in l.get("finishes",{}).get("walls",[]))
-        or any(r["style"]["id"] in ("bluestone","rosewood") for r in l.get("finishes",{}).get("floors",[]))
-        or (l.get("finishes",{}).get("facade",{}).get("base") or {}).get("id")=="courtyard-plaster"
-        or any(r["style"]["id"]=="courtyard-plaster" for r in l.get("finishes",{}).get("facade",{}).get("faces",[]))
+        any(x.get("kind") in ("lattice","euro-panel","euro-arch") for x in l["room"].get("doors",[])+l["room"].get("windows",[]))
+        or any(r[2] in ("colonnade","jade-railing","red-lattice-railing","euro-colonnade","euro-balustrade") for r in l["room"].get("railings",[]))
+        or any(r["style"]["id"] in ("chinese-panel","ink-plaster","euro-boiserie") for r in l.get("finishes",{}).get("walls",[]))
+        or any(r["style"]["id"] in ("bluestone","rosewood","euro-marble") for r in l.get("finishes",{}).get("floors",[]))
+        or (l.get("finishes",{}).get("facade",{}).get("base") or {}).get("id") in ("courtyard-plaster","euro-limestone")
+        or any(r["style"]["id"] in ("courtyard-plaster","euro-limestone") for r in l.get("finishes",{}).get("facade",{}).get("faces",[]))
         for l in levels(d)) or any(x["kind"] in ("plum","rockery","courtyard-wall","spirit-crystal","formation") for x in d.get("lot",{}).get("objects",[]))
     require((d["version"]==22)==bool(native),"原生构件需要 version 22")
     if d["version"]!=22:require((d["version"]==21)==("lot" in d),"庭院住宅需要 version 21 与 lot 字段")

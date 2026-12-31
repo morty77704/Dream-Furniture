@@ -7,16 +7,16 @@ import './vendor/architecture/native-railings.js';
 /**
  * Interactive read-only architecture gallery.
  * Architecture geometry/roof/stair/wall rendering: official Dream-Workshop
- * renderer, immutable revision 56931e37e42d9a7aefbead89016c4ff276b77276.
+ * renderer, immutable revision ddab84628a6c67c6f866cbe981c5bdfcba088dbc.
  * See architecture-renderer.md for provenance and license.
  */
 import { ensureKit, buildGroup, disposeGroup } from './furniture3d.js';
 
 const REVISION = 'aa460a03fa650ec81dacc50bbbd12505145eefaa';
-const RENDER_REVISION = '56931e37e42d9a7aefbead89016c4ff276b77276';
+const RENDER_REVISION = 'ddab84628a6c67c6f866cbe981c5bdfcba088dbc';
 const ROOT = 'https://raw.githubusercontent.com/morty77704/Dream-Workshop/' + RENDER_REVISION + '/sdk/architecture/renderer/';
 const CDN = 'https://cdn.jsdelivr.net/gh/morty77704/Dream-Workshop@' + RENDER_REVISION + '/sdk/architecture/renderer/';
-const GRAPHICS_SHA = 'fc08a224e0d8be80b4d7658dd6595ec3d8aaa1a99eb5120711984c88cf588b60';
+const GRAPHICS_SHA = '63a466b0f973db3c40bab50f641d40cf91a5c65e75b9c85bca1ae56a416f64e7';
 const MODEL_SHA = '2397b6e30dbf526c7dbea96434323a084e525bdaadde2077d8a4480345b6607b';
 let assetsPromise;
 const DEG = Math.PI / 180;
@@ -467,15 +467,16 @@ export async function mountNativeComponent(host,entry,{onError,variant=0}={}){
       group.add(A.roof(T,[part],.3,{kind:'xianxia',pitch:32,color:'slate',axis:'auto'},()=>{throw Error('非法预览屋面')}));
       box(w,.3,d,0,.15,0,platform)
     }else if(entry.attach==='door'){
-      A.latticeDoor(T,group,1.4,false,.14)
+      (entry.kind==="euro-panel"?A.europeanDoor:A.latticeDoor)(T,group,1.4,false,.14)
       box(.43,2.85,.14,-.925,1.425,0);box(.43,2.85,.14,.925,1.425,0);box(1.42,.65,.14,0,2.525,0)
       box(2.4,.1,.67,0,-.05,0,platform)
     }else if(entry.attach==='window'){
-      A.latticeWindow(T,group,2.24,false,.14)
-      box(.32,2.85,.14,-1.28,1.425,0);box(.32,2.85,.14,1.28,1.425,0)
-      box(2.24,.86,.14,0,.43,0);box(2.24,.35,.14,0,2.675,0);box(3,.1,.7,0,-.05,0,platform)
+      const width=entry.size_m?.[0]||2.24,side=width/2+.16;
+      (entry.kind==="euro-arch"?A.europeanWindow:A.latticeWindow)(T,group,width,false,.14)
+      box(.32,2.85,.14,-side,1.425,0);box(.32,2.85,.14,side,1.425,0)
+      box(width,.86,.14,0,.43,0);box(width,.35,.14,0,2.675,0);box(width+.76,.1,.7,0,-.05,0,platform)
     }else if(entry.attach==='wall-edge'){
-      A.colonnade(T,group,4.6,2.85);box(4.75,.12,.66,0,-.06,0,platform)
+      (entry.kind==="euro-colonnade"?A.europeanColonnade:A.colonnade)(T,group,4.6,2.85);box(4.75,.12,.66,0,-.06,0,platform)
     }else if(entry.attach==='railing'){
       globalThis.DreamNativeRailings.build(T,group,3.4,entry.kind,1.05);box(3.6,.1,.6,0,-.05,0,platform)
     }else if(['floor','wall','facade'].includes(entry.attach)){

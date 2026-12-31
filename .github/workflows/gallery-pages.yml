@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: morty77704/Dream-Workshop
-          ref: 56931e37e42d9a7aefbead89016c4ff276b77276
+          ref: ddab84628a6c67c6f866cbe981c5bdfcba088dbc
           path: .sdk-renderer
           sparse-checkout: |
             sdk/architecture/renderer
