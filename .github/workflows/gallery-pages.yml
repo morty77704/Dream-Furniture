@@ -7,6 +7,7 @@ on:
       - "index.json"
       - "models/**"
       - "houses/**"
+      - "components/**"
       - "gallery/**"
       - ".github/workflows/gallery-pages.yml"
   workflow_dispatch:
@@ -27,7 +28,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: morty77704/Dream-Workshop
-          ref: aa460a03fa650ec81dacc50bbbd12505145eefaa
+          ref: 56931e37e42d9a7aefbead89016c4ff276b77276
           path: .sdk-renderer
           sparse-checkout: |
             sdk/architecture/renderer
@@ -39,6 +40,7 @@ jobs:
         with:
           path: _site
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     environment:

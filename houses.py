@@ -99,10 +99,19 @@ def validate_fields(d):
         elif isinstance(value, str):
             require(len(value) <= 64 and not re.search(r"[\x00-\x1f<>:/\\@]", value), "住宅含不适合公开的字段")
 
-    require(isinstance(d, dict) and type(d.get("version")) is int and d["version"] in (15,17,18,19,20,21),
+    require(isinstance(d, dict) and type(d.get("version")) is int and d["version"] in (15,17,18,19,20,21,22),
             "需要 V0.34 编辑器导出的完整住宅")
     walk(d, "root")
-    require((d["version"]==21)==("lot" in d),"庭院住宅需要 version 21 与 lot 字段")
+    native=(d.get("roof") or {}).get("kind")=="xianxia" or any(
+        any(x.get("kind")=="lattice" for x in l["room"].get("doors",[])+l["room"].get("windows",[]))
+        or any(r[2] in ("colonnade","jade-railing","red-lattice-railing") for r in l["room"].get("railings",[]))
+        or any(r["style"]["id"] in ("chinese-panel","ink-plaster") for r in l.get("finishes",{}).get("walls",[]))
+        or any(r["style"]["id"] in ("bluestone","rosewood") for r in l.get("finishes",{}).get("floors",[]))
+        or (l.get("finishes",{}).get("facade",{}).get("base") or {}).get("id")=="courtyard-plaster"
+        or any(r["style"]["id"]=="courtyard-plaster" for r in l.get("finishes",{}).get("facade",{}).get("faces",[]))
+        for l in levels(d)) or any(x["kind"] in ("plum","rockery","courtyard-wall","spirit-crystal","formation") for x in d.get("lot",{}).get("objects",[]))
+    require((d["version"]==22)==bool(native),"原生构件需要 version 22")
+    if d["version"]!=22:require((d["version"]==21)==("lot" in d),"庭院住宅需要 version 21 与 lot 字段")
     require(isinstance(levels(d), list) and 1 <= len(levels(d)) <= 32, "楼层数量异常")
     for l in levels(d):
         require(isinstance(l["items"], list) and len(l["items"]) <= 160 and l.get("room"), "楼层数据异常")
@@ -277,7 +286,7 @@ def metadata(root, names, key, version, title, author, files):
     return dict(format=META, **entry, levels=info, dependencies=deps,
                 files={n:digest(raw) for n,raw in files.items()},
                 builtin=dict(revision=REVISION, models=UPSTREAM+"models.json", sha256=MODELS_SHA),
-                editor="lot-beta" if house.get("lot") else "0.34", saveVersion=house["version"])
+                editor="native-components-beta" if house.get("version")==22 else ("lot-beta" if house.get("lot") else "0.34"), saveVersion=house["version"])
 
 
 def summary(meta):
@@ -392,7 +401,7 @@ def add(args, sdk, models, names):
     else:
         require(args.editor, "直接导入存档请用 --editor 指定本地 V0.34 HTML")
         house = source
-    if house.get("lot") is not None:
+    if house.get("lot") is not None or house.get("version")==22:
         require(args.editor, "庭院住宅必须使用新版本编辑器实际回读验收")
     title = label(args.name or source.get("name",""))
     author = label(args.author)

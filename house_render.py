@@ -77,7 +77,9 @@ def preview(page, image=None):
 
 
 def public_views(page, sdk, house, models, angle=45):
-    for f in (("graphics.js", "lot-scene.js", "scene.js") if house.get("lot") else ("graphics.js", "scene.js")):
+    native=("native-architecture.cjs","native-landscape.cjs","native-fantasy.cjs","native-surfaces.cjs","native-railings.cjs") if (sdk/"renderer/native-surfaces.cjs").is_file() else ()
+    if house.get("version")==22 and not native:raise ValueError("请使用 V0.37 原生构件渲染器")
+    for f in (*native, *(("graphics.js", "lot-scene.js", "scene.js") if house.get("lot") else ("graphics.js", "scene.js"))):
         source=(sdk/"renderer"/f).read_text("utf8")
         if f=="graphics.js" and house.get("lot"):source=source.replace("globalThis.DreamGraphics={shell:", "globalThis.DreamGraphics={Tfull:fs,shell:")
         page.add_script_tag(content=source)

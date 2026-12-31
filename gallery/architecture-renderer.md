@@ -1,8 +1,8 @@
 # Architecture renderer provenance
 
 The house viewer executes only the public, immutable Dream-Workshop rendering
-bundle from revision `aa460a03fa650ec81dacc50bbbd12505145eefaa`:
-[graphics.js, models.json and Three license](https://github.com/morty77704/Dream-Workshop/tree/aa460a03fa650ec81dacc50bbbd12505145eefaa/sdk/architecture/renderer).
+bundle from revision `56931e37e42d9a7aefbead89016c4ff276b77276`:
+[graphics.js, models.json and Three license](https://github.com/morty77704/Dream-Workshop/tree/56931e37e42d9a7aefbead89016c4ff276b77276/sdk/architecture/renderer).
 
 The browser verifies the architecture bundle and model asset SHA-256 against pinned digests in house3d.js when SubtleCrypto is available. The models.json digest is `2397b6e30dbf526c7dbea96434323a084e525bdaadde2077d8a4480345b6607b`. The deployed gallery uses same-origin pinned
 assets copied into its deployment bundle, with GitHub raw and jsDelivr as

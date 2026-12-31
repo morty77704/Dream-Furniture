@@ -783,7 +783,8 @@ async function houses(item) {
   try {
     [meta, house] = await Promise.all([read(item.meta), read(item.house)]);
     if (!alive()) return;
-    if (house.lot) compSection.prepend(el("p", "desc", "含独立庭院：下载后请使用庭院 Beta 2 或兼容编辑器，旧版 V0.34 无法打开 version 21 存档。"));
+    if(house.version===22)compSection.prepend(el("p","desc","含原生建筑/灵境构件：请使用构件 Beta V0.37 编辑器打开 version 22 存档。"));
+    else if (house.lot) compSection.prepend(el("p", "desc", "含独立庭院：下载后请使用庭院 Beta 2 或兼容编辑器，旧版 V0.34 无法打开 version 21 存档。"));
     fb = selectionButtons(
       floorPills,
       [

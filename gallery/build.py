@@ -7,7 +7,12 @@ import shutil
 ROOT=Path(__file__).resolve().parent.parent
 REVISION="aa460a03fa650ec81dacc50bbbd12505145eefaa"
 ARTIFACTS={
-    "sdk/architecture/renderer/graphics.js":("gallery/vendor/architecture/graphics.js","9b0448cd268ae30a34df3caa0146d0755c4f35834958294078a26ae3252207b2"),
+    "sdk/architecture/renderer/graphics.js":("gallery/vendor/architecture/graphics.js","fc08a224e0d8be80b4d7658dd6595ec3d8aaa1a99eb5120711984c88cf588b60"),
+    "sdk/architecture/renderer/native-architecture.cjs":("gallery/vendor/architecture/native-architecture.js","513c84c91c332caf17ff4cfd19f9dec885072d8e78856fd2cc8fc34d57fb9fbd"),
+    "sdk/architecture/renderer/native-landscape.cjs":("gallery/vendor/architecture/native-landscape.js","5f97a5fd36ab662bea3db2f2fd056ea61d4cd443a2e66be898b4a70d5856985e"),
+    "sdk/architecture/renderer/native-fantasy.cjs":("gallery/vendor/architecture/native-fantasy.js","834eac864c4cf6da940d2414f9fe1179e1e9df93224bb6028fa7cdfc9000a70d"),
+    "sdk/architecture/renderer/native-surfaces.cjs":("gallery/vendor/architecture/native-surfaces.js","52144ef235f48aaf992107fe60c52aafb4bef06124a411c0ff7778963c77814f"),
+    "sdk/architecture/renderer/native-railings.cjs":("gallery/vendor/architecture/native-railings.js","688e12199f15e1673951bfffc9b21656a0e49b9d49da6a7f8a760c486a6e743b"),
     "sdk/architecture/renderer/models.json":("gallery/vendor/architecture/models.json","2397b6e30dbf526c7dbea96434323a084e525bdaadde2077d8a4480345b6607b"),
     "sdk/furniture/three.min.js":("gallery/vendor/furniture/three.min.js","b193f3da4f7c4c6b6c168caaad6947d305675538372c9a6f46d638cee7b98430"),
 }
@@ -20,10 +25,10 @@ def build(sdk, output):
     output.mkdir(parents=True)
     for name in ("index.html","index.json"):
         shutil.copy2(ROOT/name,output/name)
-    for name in ("models","houses"):
+    for name in ("models","houses","components"):
         shutil.copytree(ROOT/name,output/name,ignore=shutil.ignore_patterns("*.py","*.js","*.html","*.sh","*.env*","checks","__pycache__"))
     site=output/"gallery";site.mkdir()
-    for name in ("index.html","styles.css","app.js","furniture3d.js","house3d.js","lot-scene.js","architecture-THREE-LICENSE.txt","architecture-renderer.md"):
+    for name in ("index.html","styles.css","app.js","furniture3d.js","house3d.js","lot-scene.js","components.html","components.js","components.css","architecture-THREE-LICENSE.txt","architecture-renderer.md"):
         shutil.copy2(ROOT/"gallery"/name,site/name)
     dst=site/"vendor/furniture";dst.mkdir(parents=True)
     for name in ("THREE-LICENSE.txt","README.md"):

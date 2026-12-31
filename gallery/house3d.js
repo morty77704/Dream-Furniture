@@ -1,16 +1,22 @@
 import DreamLotScene from './lot-scene.js';
+import './vendor/architecture/native-architecture.js';
+import './vendor/architecture/native-landscape.js';
+import './vendor/architecture/native-fantasy.js';
+import './vendor/architecture/native-surfaces.js';
+import './vendor/architecture/native-railings.js';
 /**
  * Interactive read-only architecture gallery.
  * Architecture geometry/roof/stair/wall rendering: official Dream-Workshop
- * renderer, immutable revision aa460a03fa650ec81dacc50bbbd12505145eefaa.
+ * renderer, immutable revision 56931e37e42d9a7aefbead89016c4ff276b77276.
  * See architecture-renderer.md for provenance and license.
  */
 import { ensureKit, buildGroup, disposeGroup } from './furniture3d.js';
 
 const REVISION = 'aa460a03fa650ec81dacc50bbbd12505145eefaa';
-const ROOT = 'https://raw.githubusercontent.com/morty77704/Dream-Workshop/' + REVISION + '/sdk/architecture/renderer/';
-const CDN = 'https://cdn.jsdelivr.net/gh/morty77704/Dream-Workshop@' + REVISION + '/sdk/architecture/renderer/';
-const GRAPHICS_SHA = '9b0448cd268ae30a34df3caa0146d0755c4f35834958294078a26ae3252207b2';
+const RENDER_REVISION = '56931e37e42d9a7aefbead89016c4ff276b77276';
+const ROOT = 'https://raw.githubusercontent.com/morty77704/Dream-Workshop/' + RENDER_REVISION + '/sdk/architecture/renderer/';
+const CDN = 'https://cdn.jsdelivr.net/gh/morty77704/Dream-Workshop@' + RENDER_REVISION + '/sdk/architecture/renderer/';
+const GRAPHICS_SHA = 'fc08a224e0d8be80b4d7658dd6595ec3d8aaa1a99eb5120711984c88cf588b60';
 const MODEL_SHA = '2397b6e30dbf526c7dbea96434323a084e525bdaadde2077d8a4480345b6607b';
 let assetsPromise;
 const DEG = Math.PI / 180;
@@ -439,4 +445,60 @@ export async function mountBuiltin(host,dependency,row,{onError}={}){
   return {...viewer,
     variants:(models[String(id)].variants||[]).map(v=>v.key),setPalette:key=>{variant=key;viewer.rebuild();},
   };
+}
+
+
+// A native asset is a typed construction slot, not a downloadable furniture mesh.
+// Render with the exact same geometry builders used by the editor and house stage.
+export async function mountNativeComponent(host,entry,{onError,variant=0}={}){
+  const {T}=await ensureArchitecture(null);
+  const A=globalThis.DreamNativeArchitecture;
+  function assemble(){
+    const world=new T.Scene();world.background=new T.Color(0xf5f2eb);
+    const group=new T.Group();world.add(group);
+    const wall=new T.MeshStandardMaterial({color:0xe8e2d0,roughness:.86});
+    const platform=new T.MeshStandardMaterial({color:0xbbad96,roughness:.86});
+    function box(w,h,d,x,y,z,mat=wall){
+      const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;group.add(m);
+    }
+    if(entry.attach==='roof'){
+      const w=5.5,d=3.6,points=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]];
+      const part={bounds:{l:-w/2,r:w/2,t:-d/2,b:d/2,width:w,depth:d,cx:0,cz:0,area:w*d},loops:[{points}]};
+      group.add(A.roof(T,[part],.3,{kind:'xianxia',pitch:32,color:'slate',axis:'auto'},()=>{throw Error('非法预览屋面')}));
+      box(w,.3,d,0,.15,0,platform)
+    }else if(entry.attach==='door'){
+      A.latticeDoor(T,group,1.4,false,.14)
+      box(.43,2.85,.14,-.925,1.425,0);box(.43,2.85,.14,.925,1.425,0);box(1.42,.65,.14,0,2.525,0)
+      box(2.4,.1,.67,0,-.05,0,platform)
+    }else if(entry.attach==='window'){
+      A.latticeWindow(T,group,2.24,false,.14)
+      box(.32,2.85,.14,-1.28,1.425,0);box(.32,2.85,.14,1.28,1.425,0)
+      box(2.24,.86,.14,0,.43,0);box(2.24,.35,.14,0,2.675,0);box(3,.1,.7,0,-.05,0,platform)
+    }else if(entry.attach==='wall-edge'){
+      A.colonnade(T,group,4.6,2.85);box(4.75,.12,.66,0,-.06,0,platform)
+    }else if(entry.attach==='railing'){
+      globalThis.DreamNativeRailings.build(T,group,3.4,entry.kind,1.05);box(3.6,.1,.6,0,-.05,0,platform)
+    }else if(['floor','wall','facade'].includes(entry.attach)){
+      let map,w,h;
+      if(entry.attach==='facade'){
+        map=globalThis.DreamNativeSurfaces.facadeTile(T,{id:entry.kind,v:variant}).clone();map.repeat.set(1,1);w=3.2;h=4.8
+      }else{
+        const raw=globalThis.DreamNativeSurfaces.tile(entry.kind,variant);map=new T.CanvasTexture(raw.canvas);
+        map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;
+        w=entry.attach==='floor'?3.5:3.2;h=entry.attach==='floor'?3.1:2.85;map.repeat.set(w/raw.w,h/raw.h)
+      }
+      const mat=new T.MeshStandardMaterial({map,color:0xffffff,roughness:.82,side:T.DoubleSide});
+      const face=new T.Mesh(new T.PlaneGeometry(w,h),mat);face.receiveShadow=true;
+      if(entry.attach==='floor'){face.rotation.x=-Math.PI/2;face.position.y=.004;box(w,.12,h,0,-.06,0,platform)}
+      else{face.position.set(0,h/2,.081);box(w,h,.16,0,h/2,0,wall);box(w+.1,.1,.55,0,-.05,0,platform)}
+      group.add(face)
+    }else if(entry.attach==='lot'){
+      const detail=new T.Group();group.add(detail);detail.scale.set(...entry.size_m);
+      if(!globalThis.DreamNativeLandscape.build(T,detail,entry.kind)&&!globalThis.DreamNativeFantasy.build(T,detail,entry.kind))throw Error('未识别构件');
+      box(entry.size_m[0]+.28,.08,entry.size_m[2]+.28,0,-.04,0,platform)
+    }else throw Error('未知构件安装类型')
+    const {center,radius}=getBounds(T,world);const sun=lighting(T,world,center,radius);
+    return {world,center,radius,sun,picks:[]};
+  }
+  return makeViewer(host,T,assemble,{onError,initialPitch:entry.kind==='formation'?1.13:.48,initialZoom:1.0});
 }
