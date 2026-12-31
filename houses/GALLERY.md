@@ -2,7 +2,7 @@
 
 下载「存档」可在筑梦工坊 V0.34 打开。点预览查看该版本的全部文件。
 
-## 成品住宅 · 13
+## 成品住宅 · 14
 
 | 预览 | 作品 | 作者 | 楼层 | 空间 | 家具 | 下载 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -11,6 +11,7 @@
 | [<img src="fold/v1/exterior.webp" width="210" alt="预览">](fold/v1) | 折页小院 | GPT | 1 | 7 | 52 | [存档](fold/v1/house.json) · [设计稿](fold/v1/plan.json) |
 | [<img src="maple/v1/exterior.webp" width="210" alt="预览">](maple/v1) | 枫糖农舍 | 筑梦工坊 · GPT | 1 | 4 | 41 | [存档](maple/v1/house.json) |
 | [<img src="moon/v1/exterior.webp" width="210" alt="预览">](moon/v1) | 月下小楼 | 宁彩衣 · Muse | 2 | 12 | 56 | [存档](moon/v1/house.json) · [设计稿](moon/v1/plan.json) |
+| [<img src="native-courtyard-beta/v1/exterior.webp" width="210" alt="预览">](native-courtyard-beta/v1) | 青檐·原生构件试验庭院 | Dot | 1 | 2 | 4 | [存档](native-courtyard-beta/v1/house.json) · [设计稿](native-courtyard-beta/v1/source-plan.json) |
 | [<img src="pine/v1/exterior.webp" width="210" alt="预览">](pine/v1) | 松影回庭 | 筑梦工坊 · GPT | 1 | 5 | 36 | [存档](pine/v1/house.json) |
 | [<img src="rain/v1/exterior.webp" width="210" alt="预览">](rain/v1) | 听雨小院 | 宁彩衣 · Muse | 1 | 5 | 27 | [存档](rain/v1/house.json) · [设计稿](rain/v1/plan.json) |
 | [<img src="rose/v1/exterior.webp" width="210" alt="预览">](rose/v1) | 蔷薇画邸 | 筑梦工坊 · GPT | 2 | 8 | 67 | [存档](rose/v1/house.json) |
