@@ -1,3 +1,4 @@
+import DreamLotScene from './lot-scene.js';
 /**
  * Interactive read-only architecture gallery.
  * Architecture geometry/roof/stair/wall rendering: official Dream-Workshop
@@ -357,6 +358,18 @@ export async function mountHouse(host,house,meta,{onSelect,onError}={}){
       group.add(connections);
       if(!floor&&house.roof)group.add(g.cover(data,walls,house.roof,levels[i+1]));
       layers.push({walls,height:data.height,group,floor:i+1});
+    }
+    if(house.lot&&roomIndex===null&&(!floor||floor===1)){
+      const plot=DreamLotScene.build(T,house.lot,(row)=>{
+        const [id,x,z,turn,sx,sy,sz,variant='original']=row,dependency=dependencies.get(id);
+        if(!dependency)throw Error('缺少庭院家具依赖：'+id);
+        const design=dependency.source==='catalog'?house.customFurniture?.[dependency.embeddedIndex]:null;
+        const obj=design?buildGroup(design,variant,{center:true,ground:true}):g.furniture(row);
+        if(design){obj.position.set(x,.012,z);obj.rotation.y=turn*DEG;obj.scale.set(sx,sy,sz);obj.userData.galleryCustom=true;}
+        obj.userData.galleryPick={dependency,row,floor:0,index:house.lot.items.indexOf(row),design,
+          builtinModel:design?null:{format:'dream-builtin-mesh/1',revision:REVISION,id,name:dependency.name,...models[String(id)]}};
+        picks.push(obj);return obj;
+      });world.add(plot);
     }
     const {center,radius}=getBounds(T,world);
     const sun=lighting(T,world,center,radius);

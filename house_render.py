@@ -77,8 +77,10 @@ def preview(page, image=None):
 
 
 def public_views(page, sdk, house, models, angle=45):
-    for f in ("graphics.js", "scene.js"):
-        page.add_script_tag(content=(sdk/"renderer"/f).read_text("utf8"))
+    for f in (("graphics.js", "lot-scene.js", "scene.js") if house.get("lot") else ("graphics.js", "scene.js")):
+        source=(sdk/"renderer"/f).read_text("utf8")
+        if f=="graphics.js" and house.get("lot"):source=source.replace("globalThis.DreamGraphics={shell:", "globalThis.DreamGraphics={Tfull:fs,shell:")
+        page.add_script_tag(content=source)
     page.evaluate("data=>initDream(data)", dict(project=house, models=models, counts=None))
     views = {}
     floors = list(range(1, len(house["levels"])+1))
@@ -109,6 +111,8 @@ def editor_views(page, editor, house):
     for before, after in zip(inputs, outputs):
         if [r[0] for r in before["items"]] != [r[0] for r in after["items"]]:
             raise ValueError("回读时存在家具丢失")
+    if house.get("lot") != saved.get("lot"):
+        raise ValueError("回读时庭院数据变化")
     views = {}
     if saved.get("roof"):
         page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))")
@@ -124,7 +128,7 @@ def editor_views(page, editor, house):
 def capture(browser, sdk, house, models, editor=None, angle=45):
     page = browser.new_page(offline=True, reduced_motion="reduce", service_workers="block",
                             viewport={"width":1260, "height":790})
-    page.set_default_timeout(20000)
+    page.set_default_timeout(180000)
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     try:

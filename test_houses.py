@@ -36,8 +36,12 @@ class TestHouses(unittest.TestCase):
                 self.assertEqual(sorted(i for r in floor["rooms"] for i in r["items"]),
                                  list(range(len(data["items"]))))
             if entry.get("plan"):
-                compiled = h.compile_plan(sdk,h.load(h.ROOT/entry["plan"]))["house"]
-                self.assertEqual(compiled,house)
+                source=h.load(h.ROOT/entry["plan"])
+                if entry["plan"].endswith("/source-plan.json"):
+                    h.validate_source_plan(source,house,m["dependencies"],names)
+                else:
+                    compiled = h.compile_plan(sdk,source)["house"]
+                    self.assertEqual(compiled,house)
 
     def test_immutable(self):
         self.put()
@@ -68,6 +72,19 @@ class TestHouses(unittest.TestCase):
         self.assertEqual(h.load(folder/"house.json")["supports"],[[10,7],[11,7]])
         (self.root/"models/studio-orchid/v1/design.json").unlink()
         self.assertRaises(ValueError,h.check,self.root,names)
+
+    def test_courtyard_source_matching(self):
+        entry=h.ROOT/"houses/dot-bishui-xianju/v1"
+        if not entry.is_dir(): self.skipTest("没有带源稿的庭院样本")
+        plan=h.load(entry/"source-plan.json");house=h.load(entry/"house.json");meta=h.load(entry/"meta.json")
+        h.validate_source_plan(plan,house,meta["dependencies"],names)
+        self.assertTrue(any(p.get("angle") for p in house["lot"]["patches"]))
+        self.assertEqual(len(house["levels"][0]["supports"]),3)
+        plan["levels"][0]["rooms"][0]["rect"][0]+=1
+        self.assertRaises(ValueError,h.validate_source_plan,plan,house,meta["dependencies"],names)
+        plan=h.load(entry/"source-plan.json")
+        plan["lot"]["patches"][11]["angle"]+=10
+        self.assertRaises(ValueError,h.validate_source_plan,plan,house,meta["dependencies"],names)
 
     def test_rejections(self):
         self.assertRaises(ValueError,self.put,"../outside")
