@@ -12,6 +12,19 @@
 
 构件馆读取 `components/index.json`（建筑原生构件、庭院景观、墙地与饰面、玄幻灵境），可按独立主风格筛选；SDK 的 `styleTags` 仍表示兼容风格，不直接用于分类，保证普通古风构件不在玄幻分类重复出现。原生构件与普通家具 JSON 格式不同；V22 样例需相应 Beta 编辑器。
 
+## 建房智能体与编辑器版本
+
+原生构件使用[含欧式增量的 V0.37 Beta SDK（固定版本说明）](https://github.com/morty77704/Dream-Workshop/blob/ddab84628a6c67c6f866cbe981c5bdfcba088dbc/sdk/architecture/COMPONENTS.md)；普通 V0.36 包不能代替它。需要自行打包时，在该公开版本的源代码根目录运行以下命令（需要 Python 3.10+ 和 Node.js，输出路径此前不存在）：
+
+```sh
+git clone https://github.com/morty77704/Dream-Workshop.git ../Dream-Workshop
+git -C ../Dream-Workshop checkout ddab84628a6c67c6f866cbe981c5bdfcba088dbc
+cd ../Dream-Workshop
+python -B -X utf8 sdk/architecture/python/pack.py ../Dream-Workshop-v0.37-European-beta
+```
+
+从解出的工具包生成欧式示例：`python european_courtyard.py euro-plan.json`，再用 `node inspect.cjs euro-plan.json` 验房。V22 住宅仍需要匹配的欧式构件 Beta 编辑器；本馆不提供私有编辑器源码。
+
 ## 运行
 
 使用公开 Dream-Workshop 固定渲染版本（需保留许可证）：
